@@ -19,6 +19,7 @@ const els = {
   canvas: document.getElementById('driftwheel-canvas'),
   seqToggle: document.getElementById('driftwheel-seq-toggle'),
   seqClear: document.getElementById('driftwheel-seq-clear'),
+  seqRandomize: document.getElementById('driftwheel-seq-randomize'),
   seqGrid: document.getElementById('driftwheel-seq-grid'),
   windToggle: document.getElementById('driftwheel-wind-toggle'),
   twinkleToggle: document.getElementById('driftwheel-twinkle-toggle'),
@@ -197,6 +198,10 @@ els.seqToggle.addEventListener('change', () => {
 
 els.seqClear.addEventListener('click', () => {
   sequencer.clearSelectedStep();
+});
+
+els.seqRandomize.addEventListener('click', () => {
+  sequencer.randomizeAll();
 });
 
 els.arpToggle.addEventListener('change', () => {
