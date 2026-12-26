@@ -173,6 +173,12 @@ sitemap: true
         <button id="driftwheel-seq-clear" class="driftwheel-seq-clear-btn" type="button" hidden>Clear step</button>
         <button id="driftwheel-seq-randomize" class="driftwheel-seq-clear-btn" type="button">Randomize</button>
       </div>
+      <div class="driftwheel-arp-row">
+        <div class="driftwheel-slider-group">
+          <div class="driftwheel-slider-caption">Density</div>
+          <input type="range" id="driftwheel-seq-density" min="0" max="100" value="100">
+        </div>
+      </div>
       <div id="driftwheel-seq-grid" class="driftwheel-seq-grid" role="list" aria-label="Chord sequence"></div>
       <p class="driftwheel-fineprint">Tap a tile to fill it with the current wheels, or to edit an existing step. Tap it again to deselect. Tap the small dot in its corner to lock it against Randomize.</p>
     </div>

@@ -20,6 +20,7 @@ const els = {
   seqToggle: document.getElementById('driftwheel-seq-toggle'),
   seqClear: document.getElementById('driftwheel-seq-clear'),
   seqRandomize: document.getElementById('driftwheel-seq-randomize'),
+  seqDensity: document.getElementById('driftwheel-seq-density'),
   seqGrid: document.getElementById('driftwheel-seq-grid'),
   windToggle: document.getElementById('driftwheel-wind-toggle'),
   twinkleToggle: document.getElementById('driftwheel-twinkle-toggle'),
@@ -201,7 +202,7 @@ els.seqClear.addEventListener('click', () => {
 });
 
 els.seqRandomize.addEventListener('click', () => {
-  sequencer.randomizeAll();
+  sequencer.randomizeAll(Number(els.seqDensity.value) / 100);
 });
 
 els.arpToggle.addEventListener('change', () => {
