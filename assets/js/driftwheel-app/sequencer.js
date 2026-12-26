@@ -80,13 +80,16 @@ export class Sequencer {
     if (this.onChange) this.onChange(this.steps);
   }
 
-  // Fills every unlocked slot with its own random chord (root, type, tone,
-  // inversion); locked slots are left untouched. Deselects whatever was
-  // being edited, since its tile's contents may have just changed out from
-  // under it.
-  randomizeAll() {
+  // Fills unlocked slots with their own random chord (root, type, tone,
+  // inversion); locked slots are always left untouched. `density` (0-1) is
+  // the chance an unlocked slot gets filled at all — the rest become rests
+  // (null), so lower values leave gaps in the sequence. Deselects whatever
+  // was being edited, since its tile's contents may have just changed out
+  // from under it.
+  randomizeAll(density = 1) {
     this.steps = this.steps.map((step, i) => {
       if (this.locked[i]) return step;
+      if (Math.random() >= density) return null;
       return {
         rootIndex: Math.floor(Math.random() * NOTE_NAMES.length),
         chordTypeIndex: Math.floor(Math.random() * CHORD_TYPES.length),
