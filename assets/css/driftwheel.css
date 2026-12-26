@@ -378,12 +378,22 @@
   width: 100%;
 }
 
+/* Each tile is a positioning container for a full-size "main" button (tap to
+   select/edit, or fill if empty) and a small corner lock toggle that's
+   exempt from randomizeAll() — the container itself carries no visuals,
+   those live on .seq-tile-main so the lock button can float above it. */
 .seq-tile {
+  position: relative;
+  height: 54px;
+}
+
+.seq-tile-main {
   appearance: none;
+  width: 100%;
+  height: 100%;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
-  height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -393,6 +403,32 @@
   color: #eef3f7;
   cursor: pointer;
   transition: box-shadow 0.3s ease, transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.seq-tile-lock {
+  appearance: none;
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.seq-tile-lock.is-locked {
+  opacity: 1;
+  filter: none;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .seq-tile-empty {
@@ -413,24 +449,24 @@
   opacity: 0.75;
 }
 
-.seq-tile.is-filled {
+.seq-tile.is-filled .seq-tile-main {
   background: hsla(var(--tile-hue, 210), 65%, 45%, 0.28);
   border-color: hsla(var(--tile-hue, 210), 70%, 60%, 0.55);
   box-shadow: 0 0 10px 1px hsla(var(--tile-hue, 210), 70%, 55%, 0.35);
 }
 
-.seq-tile.is-selected {
+.seq-tile.is-selected .seq-tile-main {
   border-color: rgba(255, 255, 255, 0.85);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
 }
 
-.seq-tile.is-playing {
+.seq-tile.is-playing .seq-tile-main {
   transform: scale(1.06);
   border-color: rgba(255, 255, 255, 0.6);
   box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.3);
 }
 
-.seq-tile.is-playing.is-filled {
+.seq-tile.is-playing.is-filled .seq-tile-main {
   border-color: hsla(var(--tile-hue, 210), 80%, 70%, 0.9);
   box-shadow: 0 0 20px 4px hsla(var(--tile-hue, 210), 80%, 60%, 0.65);
 }
