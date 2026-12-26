@@ -1,4 +1,4 @@
-import { NOTE_NAMES, CHORD_TYPES, TONES } from './theory.js';
+import { NOTE_NAMES, CHORD_TYPES, TONES, MAX_INVERSION } from './theory.js';
 
 export const STEP_COUNT = 8;
 
@@ -50,6 +50,22 @@ export class Sequencer {
     if (this.selectedIndex === null) return;
     this.steps[this.selectedIndex] = null;
     this._renderAll();
+    if (this.onChange) this.onChange(this.steps);
+  }
+
+  // Fills every slot with its own random chord (root, type, tone, inversion).
+  // Deselects whatever was being edited, since its tile's contents just
+  // changed out from under it.
+  randomizeAll() {
+    this.steps = this.steps.map(() => ({
+      rootIndex: Math.floor(Math.random() * NOTE_NAMES.length),
+      chordTypeIndex: Math.floor(Math.random() * CHORD_TYPES.length),
+      toneIndex: Math.floor(Math.random() * TONES.length),
+      inversion: Math.floor(Math.random() * (MAX_INVERSION + 1)),
+    }));
+    this.selectedIndex = null;
+    this._renderAll();
+    if (this.onSelect) this.onSelect(null, null);
     if (this.onChange) this.onChange(this.steps);
   }
 
