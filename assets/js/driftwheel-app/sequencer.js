@@ -6,13 +6,16 @@ export const STEP_COUNT = 8;
 // { rootIndex, chordTypeIndex, toneIndex, inversion }. Tapping an empty
 // tile fills it (via onSelect, the caller decides with what); tapping a
 // filled tile selects it for editing; tapping the selected tile again
-// deselects it.
+// deselects it. Each tile also has its own lock toggle (independent of
+// selection) that exempts it from randomizeAll(), so a favorite chord can
+// survive re-rolling the rest of the sequence.
 export class Sequencer {
   constructor({ container, onSelect, onChange }) {
     this.container = container;
     this.onSelect = onSelect || null;
     this.onChange = onChange || null;
     this.steps = new Array(STEP_COUNT).fill(null);
+    this.locked = new Array(STEP_COUNT).fill(false);
     this.selectedIndex = null;
     this.playingIndex = null;
     this._build();
@@ -20,14 +23,33 @@ export class Sequencer {
 
   _build() {
     this.container.innerHTML = '';
-    this.tiles = this.steps.map((_, i) => {
-      const tile = document.createElement('button');
-      tile.type = 'button';
+    this.tiles = [];
+    this.mainButtons = [];
+    this.lockButtons = [];
+    this.steps.forEach((_, i) => {
+      const tile = document.createElement('div');
       tile.className = 'seq-tile';
       tile.setAttribute('role', 'listitem');
-      tile.addEventListener('click', () => this._onTileClick(i));
+
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'seq-tile-main';
+      main.addEventListener('click', () => this._onTileClick(i));
+
+      const lock = document.createElement('button');
+      lock.type = 'button';
+      lock.className = 'seq-tile-lock';
+      lock.textContent = '🔒';
+      lock.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._onLockClick(i);
+      });
+
+      tile.append(main, lock);
       this.container.appendChild(tile);
-      return tile;
+      this.tiles.push(tile);
+      this.mainButtons.push(main);
+      this.lockButtons.push(lock);
     });
     this._renderAll();
   }
@@ -36,6 +58,11 @@ export class Sequencer {
     this.selectedIndex = this.selectedIndex === i ? null : i;
     this._renderAll();
     if (this.onSelect) this.onSelect(this.selectedIndex, this.selectedIndex === null ? null : this.steps[this.selectedIndex]);
+  }
+
+  _onLockClick(i) {
+    this.locked[i] = !this.locked[i];
+    this._renderTile(i);
   }
 
   // Fill (or update) the currently-selected step. No-op if nothing selected.
@@ -53,16 +80,20 @@ export class Sequencer {
     if (this.onChange) this.onChange(this.steps);
   }
 
-  // Fills every slot with its own random chord (root, type, tone, inversion).
-  // Deselects whatever was being edited, since its tile's contents just
-  // changed out from under it.
+  // Fills every unlocked slot with its own random chord (root, type, tone,
+  // inversion); locked slots are left untouched. Deselects whatever was
+  // being edited, since its tile's contents may have just changed out from
+  // under it.
   randomizeAll() {
-    this.steps = this.steps.map(() => ({
-      rootIndex: Math.floor(Math.random() * NOTE_NAMES.length),
-      chordTypeIndex: Math.floor(Math.random() * CHORD_TYPES.length),
-      toneIndex: Math.floor(Math.random() * TONES.length),
-      inversion: Math.floor(Math.random() * (MAX_INVERSION + 1)),
-    }));
+    this.steps = this.steps.map((step, i) => {
+      if (this.locked[i]) return step;
+      return {
+        rootIndex: Math.floor(Math.random() * NOTE_NAMES.length),
+        chordTypeIndex: Math.floor(Math.random() * CHORD_TYPES.length),
+        toneIndex: Math.floor(Math.random() * TONES.length),
+        inversion: Math.floor(Math.random() * (MAX_INVERSION + 1)),
+      };
+    });
     this.selectedIndex = null;
     this._renderAll();
     if (this.onSelect) this.onSelect(null, null);
@@ -80,9 +111,14 @@ export class Sequencer {
 
   _renderTile(i) {
     const tile = this.tiles[i];
+    const main = this.mainButtons[i];
+    const lock = this.lockButtons[i];
     const step = this.steps[i];
     tile.classList.toggle('is-selected', i === this.selectedIndex);
     tile.classList.toggle('is-playing', i === this.playingIndex);
+    lock.classList.toggle('is-locked', this.locked[i]);
+    lock.setAttribute('aria-pressed', String(this.locked[i]));
+    lock.setAttribute('aria-label', this.locked[i] ? `Unlock step ${i + 1}` : `Lock step ${i + 1}`);
 
     if (step) {
       const hue = Math.round((step.rootIndex / 12) * 360);
@@ -92,24 +128,24 @@ export class Sequencer {
       const toneLabel = inversion ? `${toneName} · inv ${inversion}` : toneName;
       tile.classList.add('is-filled');
       tile.style.setProperty('--tile-hue', String(hue));
-      tile.innerHTML = '';
+      main.innerHTML = '';
       const chordSpan = document.createElement('span');
       chordSpan.className = 'seq-tile-chord';
       chordSpan.textContent = chordName;
       const toneSpan = document.createElement('span');
       toneSpan.className = 'seq-tile-tone';
       toneSpan.textContent = toneLabel;
-      tile.append(chordSpan, toneSpan);
-      tile.setAttribute('aria-label', `Step ${i + 1}, ${chordName}, ${toneLabel}`);
+      main.append(chordSpan, toneSpan);
+      main.setAttribute('aria-label', `Step ${i + 1}, ${chordName}, ${toneLabel}`);
     } else {
       tile.classList.remove('is-filled');
       tile.style.removeProperty('--tile-hue');
-      tile.innerHTML = '';
+      main.innerHTML = '';
       const emptySpan = document.createElement('span');
       emptySpan.className = 'seq-tile-empty';
       emptySpan.textContent = '+';
-      tile.append(emptySpan);
-      tile.setAttribute('aria-label', `Step ${i + 1}, empty`);
+      main.append(emptySpan);
+      main.setAttribute('aria-label', `Step ${i + 1}, empty`);
     }
   }
 }
