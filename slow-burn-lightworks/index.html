@@ -24,24 +24,15 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
 a:hover,a:active{background:var(--hot);color:var(--ink);text-decoration-color:transparent}
 a:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
 .sheet{max-width:1500px;margin:0 auto}
-.top{display:flex;justify-content:space-between;gap:20px;padding:12px var(--pad);border-bottom:1px solid var(--rule)}
 .title{padding:clamp(56px,11vw,170px) var(--pad) clamp(22px,3vw,44px)}
 .work{display:grid;background:var(--ink);color:var(--paper)}
-.plate{position:relative;touch-action:pan-y;cursor:crosshair}
+.plate{position:relative}
 .plate img,.detail img{display:block;width:100%;height:auto}
-.ring{position:absolute;border:2px solid var(--hot);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;width:3.05%;aspect-ratio:1}
-.read{display:flex;justify-content:space-between;gap:16px;padding:12px var(--pad);border-block:1px solid var(--rule-dark);min-height:46px}
-#out{white-space:nowrap}
-.sw{display:inline-block;width:.85em;height:.85em;margin-right:.6em;vertical-align:-.08em}
 .about{padding:var(--pad);display:flex;flex-direction:column;gap:22px}
-dl{border-top:1px solid var(--rule-dark);margin-top:auto}
-dl div{display:grid;grid-template-columns:5.5em 1fr;padding:9px 0;border-bottom:1px solid var(--rule-dark)}
-dt{color:#A5A297}
-dd{margin:0}
+.when{margin-top:auto}
 .mirror{display:grid;border-bottom:1px solid var(--rule)}
 .mirror img{display:block;width:100%;height:auto}
 .say{padding:clamp(44px,5vw,80px) var(--pad) clamp(30px,4vw,60px)}
-figcaption{padding:12px var(--pad)}
 .hire{display:grid}
 .detail{overflow:hidden;border-bottom:1px solid var(--rule)}
 .detail img{height:100%;object-fit:cover;aspect-ratio:4/3}
@@ -52,9 +43,8 @@ figcaption{padding:12px var(--pad)}
 footer{padding:12px var(--pad);border-top:1px solid var(--rule);color:var(--soft)}
 @media(min-width:900px){
 h1 span+span{padding-left:1.42em}
-.work{grid-template-columns:minmax(0,17fr) minmax(0,7fr);grid-template-rows:auto auto}
-.read{grid-column:1;border-bottom:0}
-.about{grid-column:2;grid-row:1/3;border-left:1px solid var(--rule-dark)}
+.work{grid-template-columns:minmax(0,17fr) minmax(0,7fr)}
+.about{grid-column:2;border-left:1px solid var(--rule-dark)}
 .mirror{grid-template-columns:minmax(0,9fr) minmax(0,15fr);grid-template-rows:1fr auto}
 .big{grid-column:2;grid-row:1/3;border-left:1px solid var(--rule)}
 .small{border-top:1px solid var(--rule)}
@@ -66,29 +56,22 @@ h1 span+span{padding-left:1.42em}
 </head>
 <body>
 <div class="sheet">
-<div class="top"><span>Portland, Oregon</span><a href="#contact">Contact</a></div>
 <header class="title"><h1><span>Slow Burn</span> <span>Lightworks</span></h1></header>
 <main>
 <article class="work">
 <div class="plate" id="plate"><img id="photo" src="iris-anima.jpg" width="1843" height="1551" alt="A large glowing eye made of ping pong balls lit from behind, with a magenta and amber iris on a blue background"></div>
-<div class="read"><span>One of the eyes tested on the panel</span><span id="out"></span></div>
 <div class="about">
 <h2>Iris Anima</h2>
 <p class="lead">A screen made of ping pong balls, each lit from behind. It watches the people in front of it. Wave and it reacts.</p>
-<dl>
-<div><dt>Lights</dt><dd>896, in a 32 by 28 grid</dd></div>
-<div><dt>Size</dt><dd>53 by 46.5 inches</dd></div>
-<div><dt>Dates</dt><dd>February 5 to 13, 2027</dd></div>
-<div><dt>Where</dt><dd>A storefront window, <a href="https://www.pdxwlf.com/">Portland Winter Light Festival</a></dd></div>
-</dl>
+<p class="when">February 5 to 13, 2027<br>In a storefront window for the <a href="https://www.pdxwlf.com/">Portland Winter Light Festival</a></p>
 </div>
 </article>
 <section class="mirror">
 <div class="say">
 <h2>Stand in front of it and it draws&nbsp;you.</h2>
 </div>
-<figure class="big"><img src="mirror.jpg" loading="lazy" width="1612" height="1412" alt="The panel showing a person with one arm raised, filled with shifting color and outlined in white"><figcaption>Mirror mode, arm raised</figcaption></figure>
-<figure class="small"><img src="color.jpg" loading="lazy" width="1160" height="1016" alt="The panel filled with bands of rainbow color"><figcaption>Color test, full panel</figcaption></figure>
+<figure class="big"><img src="mirror.jpg" loading="lazy" width="1612" height="1412" alt="The panel showing a person with one arm raised, filled with shifting color and outlined in white"></figure>
+<figure class="small"><img src="color.jpg" loading="lazy" width="1160" height="1016" alt="The panel filled with bands of rainbow color"></figure>
 </section>
 <section class="hire" id="contact">
 <div class="detail"><img src="gold.jpg" loading="lazy" alt="Close view of ping pong balls glowing gold, amber and orange"></div>
@@ -100,26 +83,7 @@ h1 span+span{padding-left:1.42em}
 </div>
 </section>
 </main>
-<footer>Slow Burn Lightworks, Portland, Oregon</footer>
+<footer>Portland, Oregon</footer>
 </div>
-<script>
-// Point at or tap a ball to read its color from the photo.
-(function(){
-var img=document.getElementById('photo'),plate=document.getElementById('plate'),out=document.getElementById('out'),ctx,ring;
-var S=53,X=100,Y=60;
-out.textContent=matchMedia('(hover:hover)').matches?'Point at a light':'Tap a light';
-function pick(e){
- if(!ctx){if(!img.complete)return;var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);ring=document.createElement('i');ring.className='ring';plate.appendChild(ring)}
- var r=img.getBoundingClientRect(),k=img.naturalWidth/r.width;
- var c=Math.max(0,Math.min(31,Math.round(((e.clientX-r.left)*k-X)/S))),w=Math.max(0,Math.min(27,Math.round(((e.clientY-r.top)*k-Y)/S)));
- var x=X+c*S,y=Y+w*S,d=ctx.getImageData(x-8,y-8,16,16).data,t=[0,0,0];
- for(var i=0;i<d.length;i++)if(i%4<3)t[i%4]+=d[i];
- var h='#'+t.map(function(v){return Math.round(v/256).toString(16).padStart(2,'0')}).join('').toUpperCase();
- ring.style.left=x/img.naturalWidth*100+'%';ring.style.top=y/img.naturalHeight*100+'%';
- out.innerHTML='<i class="sw" style="background:'+h+'"></i>'+h;
-}
-plate.addEventListener('pointermove',pick);plate.addEventListener('pointerdown',pick);
-})();
-</script>
 </body>
 </html>
